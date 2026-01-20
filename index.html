@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ameena Nadeem | AI Engineer & Creative Technologist</title>
+    
+    <!-- External Libraries (CDNs) -->
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 
+        ========================================
+        1. CSS VARIABLES & RESET
+        ========================================
+        */
+        :root {
+            --bg-dark: #050505;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --primary: #00f2ff; /* Cyan for AI feel */
+            --secondary: #bd00ff; /* Purple for depth */
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.1);
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            --ease: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom cursor handling */
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* 
+        ========================================
+        2. UI UTILITIES (Glassmorphism & Layout)
+        ========================================
+        */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+        }
+
+        .glass-panel:hover {
+            border-color: var(--glass-highlight);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.1);
+        }
+
+        .section-padding {
+            padding: 100px 0;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 
+        ========================================
+        3. CUSTOM CURSOR
+        ========================================
+        */
+        .cursor-dot, .cursor-circle {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background: var(--primary);
+        }
+        .cursor-circle {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* 
+        ========================================
+        4. PRELOADER
+        ========================================
+        */
+        .loader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            background: var(--bg-dark);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .loader-text {
+            font-family: var(--font-display);
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        .loader-bar-bg {
+            width: 200px; height: 2px;
+            background: #333;
+        }
+        .loader-bar-fill {
+            width: 0%; height: 100%;
+            background: var(--primary);
+            transition: width 0.5s ease;
+        }
+
+        /* 
+        ========================================
+        5. 3D BACKGROUND
+        ========================================
+        */
+        #webgl-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        /* 
+        ========================================
+        6. NAVIGATION
+        ========================================
+        */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        .logo {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+        }
+        .logo span { color: var(--primary); }
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-btn {
+            padding: 10px 25px;
+            border: 1px solid var(--primary);
+            border-radius: 50px;
+            color: var(--primary);
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .nav-btn:hover { background: var(--primary); color: #000; }
+
+        /* 
+        ========================================
+        7. HERO SECTION
+        ========================================
+        */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding-top: 60px;
+        }
+        .hero-content {
+            flex: 1;
+            padding-right: 50px;
+        }
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .tagline {
+            color: var(--primary);
+            font-family: var(--font-display);
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        h1 {
+            font-family: var(--font-display);
+            font-size: 4.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+        .role-text {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-family: 'Courier New', monospace;
+        }
+        .btn-group {
+            display: flex;
+            gap: 20px;
+        }
+        .btn {
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.4);
+        }
+        .btn-primary:hover { box-shadow: 0 0 30px rgba(0, 242, 255, 0.6); transform: translateY(-2px); }
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+        }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+        /* Profile Glitch Card */
+        .profile-card {
+            width: 350px; height: 450px;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 242, 255, 0.15);
+            animation: float 6s ease-in-out infinite;
+        }
+        .profile-card img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            filter: grayscale(20%);
+        }
+        .profile-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            z-index: 2;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* 
+        ========================================
+        8. SECTIONS (About, Skills, Projects)
+        ========================================
+        */
+        .section-header {
+            margin-bottom: 60px;
+        }
+        .section-num {
+            font-size: 4rem;
+            font-family: var(--font-display);
+            color: rgba(255,255,255,0.05);
+            line-height: 0;
+            position: absolute;
+            transform: translate(-20px, -20px);
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .skill-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+        }
+        .skill-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        /* Project Cards */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        .project-card {
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+            group: 1;
+        }
+        .project-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s var(--ease);
+        }
+        .project-card:hover .project-img {
+            transform: scale(1.1);
+        }
+        .project-info {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            padding: 30px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: 0.4s var(--ease);
+        }
+        .project-card:hover .project-info {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .tech-stack span {
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            margin-right: 5px;
+        }
+
+        /* Contact Section */
+        .contact-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+        input, textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+            margin-bottom: 20px;
+            color: white;
+            font-family: var(--font-body);
+            border-radius: 8px;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 40px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { flex-direction: column-reverse; padding-top: 100px; text-align: center; height: auto; padding-bottom: 50px; }
+            .hero-content { padding-right: 0; }
+            h1 { font-size: 3rem; }
+            .btn-group { justify-content: center; }
+            .hero-visual { margin-bottom: 40px; }
+            .profile-card { width: 280px; height: 350px; }
+            .nav-links { display: none; }
+            .contact-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div class="loader">
+        <div class="loader-text">INITIALIZING AI SYSTEMS...</div>
+        <div class="loader-bar-bg"><div class="loader-bar-fill"></div></div>
+    </div>
+
+    <!-- CUSTOM CURSOR -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-circle"></div>
+
+    <!-- 3D BACKGROUND -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="logo">AN<span>.</span></div>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#projects">Work</a></li>
+            <li><a href="#contact" class="nav-btn">Contact</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <div class="hero-content">
+                <span class="tagline">Hello, I am</span>
+                <h1 class="text-gradient">Ameena Nadeem</h1>
+                <div class="role-text">
+                    &lt;AI Engineer&gt; | &lt;Web Developer&gt;
+                </div>
+                <div class="btn-group">
+                    <a href="#projects" class="btn btn-primary">View Projects</a>
+                    <a href="#contact" class="btn btn-outline">Contact Me</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="glass-panel profile-card">
+                    <!-- Placeholder Image - Replace with your photo -->
+                    <img src="img.jpg.jpeg" alt="Ameena Nadeem">
+                    <div class="profile-overlay"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="section-padding">
+            <div class="section-header">
+                <span class="section-num">01</span>
+                <h2 class="section-title">About Me</h2>
+            </div>
+            <div class="glass-panel" style="padding: 40px;">
+                <p style="font-size: 1.1rem; color: #ccc;">
+                    I am an <strong>AI Student</strong> and professional <strong>Web Developer</strong> with a passion for building intelligent systems. 
+                    I bridge the gap between complex Deep Learning algorithms and immersive, interactive Front-End experiences.
+                    My goal is to create technology that is not just functional, but futuristic and intuitive.
+                </p>
+            </div>
+        </section>
+
+        <!-- SKILLS SECTION -->
+        <section id="skills" class="section-padding">
+            <div class="section-header">
+                <span class="section-num">02</span>
+                <h2 class="section-title">Technical Arsenal</h2>
+            </div>
+            <div class="skills-grid">
+                <!-- AI Skills -->
+                <div class="glass-panel skill-item">
+                    <i class="fas fa-brain skill-icon"></i>
+                    <h3>Machine Learning</h3>
+                </div>
+                <div class="glass-panel skill-item">
+                    <i class="fas fa-network-wired skill-icon"></i>
+                    <h3>Deep Learning</h3>
+                </div>
+                <div class="glass-panel skill-item">
+                    <i class="fas fa-robot skill-icon"></i>
+                    <h3>AI Models</h3>
+                </div>
+                <!-- Web Skills -->
+                <div class="glass-panel skill-item">
+                    <i class="fab fa-react skill-icon"></i>
+                    <h3>React.js</h3>
+                </div>
+                <div class="glass-panel skill-item">
+                    <i class="fas fa-cube skill-icon"></i>
+                    <h3>Three.js</h3>
+                </div>
+                <div class="glass-panel skill-item">
+                    <i class="fab fa-python skill-icon"></i>
+                    <h3>Python</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS SECTION -->
+        <section id="projects" class="section-padding">
+            <div class="section-header">
+                <span class="section-num">03</span>
+                <h2 class="section-title">Selected Works</h2>
+            </div>
+            <div class="projects-grid">
+                <!-- Project 1 -->
+                <div class="glass-panel project-card">
+                    <!-- Random tech image for demo -->
+                    <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1000&auto=format&fit=crop" class="project-img" alt="AI Art">
+                    <div class="project-info">
+                        <h3>AI Art Generator</h3>
+                        <p style="font-size: 0.9rem; margin: 10px 0; color:#ddd;">GAN-based image synthesis tool.</p>
+                        <div class="tech-stack">
+                            <span>Python</span><span>PyTorch</span><span>React</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="glass-panel project-card">
+                    <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1000&auto=format&fit=crop" class="project-img" alt="Portfolio">
+                    <div class="project-info">
+                        <h3>3D Portfolio Website</h3>
+                        <p style="font-size: 0.9rem; margin: 10px 0; color:#ddd;">Immersive WebGL experience.</p>
+                        <div class="tech-stack">
+                            <span>Three.js</span><span>GSAP</span><span>WebGL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="glass-panel project-card">
+                    <img src="https://images.unsplash.com/photo-1531746790731-6c087fecd65a?q=80&w=1000&auto=format&fit=crop" class="project-img" alt="Chatbot">
+                    <div class="project-info">
+                        <h3>Intelligent Assistant</h3>
+                        <p style="font-size: 0.9rem; margin: 10px 0; color:#ddd;">NLP chatbot for customer support.</p>
+                        <div class="tech-stack">
+                            <span>OpenAI</span><span>Node.js</span><span>Socket.io</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="section-padding">
+            <div class="section-header">
+                <span class="section-num">04</span>
+                <h2 class="section-title">Get in Touch</h2>
+            </div>
+            <div class="contact-layout">
+                <form class="glass-panel" style="padding: 40px;">
+                    <h3 style="margin-bottom: 20px;">Send a Message</h3>
+                    <input type="text" placeholder="Your Name" required>
+                    <input type="email" placeholder="Your Email" required>
+                    <textarea rows="5" placeholder="Project details..."></textarea>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; cursor: pointer;">Send Message</button>
+                </form>
+                <div class="glass-panel" style="padding: 40px; display: flex; flex-direction: column; justify-content: center;">
+                    <h3 style="margin-bottom: 20px;">Connect</h3>
+                    <p style="margin-bottom: 30px; color: #ccc;">Based in Tech City. Available for freelance and research collaborations.</p>
+                    <div style="font-size: 2rem;">
+                        <a href="#" style="color: white; margin-right: 20px;"><i class="fab fa-github"></i></a>
+                        <a href="#" style="color: white; margin-right: 20px;"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" style="color: white; margin-right: 20px;"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Ameena Nadeem. Designed with <i class="fas fa-heart" style="color: var(--primary);"></i> & Artificial Intelligence.</p>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // ============================================
+        // 1. LOADER & INIT
+        // ============================================
+        window.addEventListener('load', () => {
+            const loaderFill = document.querySelector('.loader-bar-fill');
+            const loader = document.querySelector('.loader');
+            
+            // Simulate loading progress
+            loaderFill.style.width = '100%';
+            
+            setTimeout(() => {
+                gsap.to(loader, {
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => {
+                        loader.style.display = 'none';
+                        initAnimations(); // Start animations only after load
+                    }
+                });
+            }, 1000);
+        });
+
+        // ============================================
+        // 2. CUSTOM CURSOR
+        // ============================================
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorCircle = document.querySelector('.cursor-circle');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            
+            // Lag effect for circle
+            cursorCircle.animate({
+                left: e.clientX + 'px',
+                top: e.clientY + 'px'
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover effects
+        const hoverElements = document.querySelectorAll('a, button, input, textarea, .project-card, .glass-panel');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorCircle.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                cursorCircle.style.borderColor = 'var(--primary)';
+                cursorCircle.style.backgroundColor = 'rgba(0, 242, 255, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorCircle.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursorCircle.style.borderColor = 'rgba(255,255,255,0.5)';
+                cursorCircle.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // ============================================
+        // 3. THREE.JS BACKGROUND (Particles)
+        // ============================================
+        const canvas = document.querySelector('#webgl-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Create Particles
+        const geometry = new THREE.BufferGeometry();
+        const count = 1500;
+        const posArray = new Float32Array(count * 3);
+        
+        for(let i = 0; i < count * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 15; // Spread particles
+        }
+        
+        geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        
+        const material = new THREE.PointsMaterial({
+            size: 0.005,
+            color: 0x00f2ff, // Cyan
+            transparent: true,
+            opacity: 0.8,
+        });
+        
+        const particlesMesh = new THREE.Points(geometry, material);
+        scene.add(particlesMesh);
+        
+        camera.position.z = 3;
+
+        // Mouse Interactivity
+        let mouseX = 0;
+        let mouseY = 0;
+        
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const elapsedTime = clock.getElapsedTime();
+            
+            // Rotate entire system
+            particlesMesh.rotation.y = elapsedTime * 0.05;
+            
+            // React to mouse
+            particlesMesh.rotation.x += 0.05 * (mouseY - particlesMesh.rotation.x);
+            particlesMesh.rotation.y += 0.05 * (mouseX - particlesMesh.rotation.y);
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ============================================
+        // 4. GSAP ANIMATIONS
+        // ============================================
+        gsap.registerPlugin(ScrollTrigger);
+
+        function initAnimations() {
+            // Hero
+            gsap.from('.hero-content > *', {
+                y: 50, opacity: 0, duration: 1, stagger: 0.2, ease: 'power3.out'
+            });
+            gsap.from('.hero-visual', {
+                x: 50, opacity: 0, duration: 1, delay: 0.5, ease: 'power3.out'
+            });
+
+            // Sections
+            const panels = document.querySelectorAll('.glass-panel');
+            panels.forEach(panel => {
+                gsap.from(panel, {
+                    scrollTrigger: {
+                        trigger: panel,
+                        start: 'top 85%',
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power3.out'
+                });
+            });
+            
+            // Section Titles
+            gsap.utils.toArray('.section-title').forEach(title => {
+                gsap.from(title, {
+                    scrollTrigger: {
+                        trigger: title,
+                        start: 'top 90%',
+                    },
+                    x: -50,
+                    opacity: 0,
+                    duration: 0.8
+                });
+            });
+        }
+    </script>
+</body>
+</html>
